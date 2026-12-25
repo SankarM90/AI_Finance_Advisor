@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Financial Analysis Result</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <h1>Financial Analysis Result</h1>
+
+    <div id="result">
+
+        <h2>Your Financial Summary</h2>
+
+        <p>Monthly Income: ₹{{ financial_data.income }}</p>
+
+        <p>Total Expenses: ₹{{ financial_data.total_expenses }}</p>
+
+        <p>Monthly Savings: ₹{{ financial_data.savings }}</p>
+
+        <p>Savings Percentage:
+            {{ financial_data.savings_percentage }}%
+        </p>
+
+        <h2>AI Financial Advice</h2>
+
+        <pre>{{ ai_advice }}</pre>
+
+        <a href="{{ url_for('home') }}">
+            <button type="button">Back to Home</button>
+        </a>
+
+    </div>
+
+</body>
+</html>
