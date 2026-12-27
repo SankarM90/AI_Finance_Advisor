@@ -3,16 +3,21 @@ import requests
 
 OLLAMA_URL = os.getenv(
     "OLLAMA_URL",
-    "http://localhost:11434"
+    "https://ollama.com"
 )
 
 OLLAMA_MODEL = os.getenv(
     "OLLAMA_MODEL",
-    "llama3.2:1b"
+    "gemma4:31b"
 )
+
+OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY")
 
 
 def get_financial_advice(income, expenses, savings):
+
+    if not OLLAMA_API_KEY:
+        return "Ollama Cloud API key is missing."
 
     prompt = f"""
     You are a helpful personal finance advisor.
@@ -33,10 +38,19 @@ def get_financial_advice(income, expenses, savings):
 
     try:
         response = requests.post(
-            f"{OLLAMA_URL}/api/generate",
+            f"{OLLAMA_URL}/api/chat",
+            headers={
+                "Authorization": f"Bearer {OLLAMA_API_KEY}",
+                "Content-Type": "application/json"
+            },
             json={
                 "model": OLLAMA_MODEL,
-                "prompt": prompt,
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": prompt
+                    }
+                ],
                 "stream": False
             },
             timeout=120
@@ -44,10 +58,14 @@ def get_financial_advice(income, expenses, savings):
 
         response.raise_for_status()
 
-        return response.json().get(
-            "response",
+        result = response.json()
+
+        return result.get(
+            "message", {}
+        ).get(
+            "content",
             "No advice generated."
         )
 
     except requests.exceptions.RequestException as error:
-        return f"Ollama connection error: {error}"
+        return f"Ollama Cloud connection error: {error}"
