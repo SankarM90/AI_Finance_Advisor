@@ -1,23 +1,19 @@
 import os
 import requests
 
-OLLAMA_URL = os.getenv(
-    "OLLAMA_URL",
-    "https://ollama.com"
-)
 
-OLLAMA_MODEL = os.getenv(
-    "OLLAMA_MODEL",
-    "gemma4:31b"
-)
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY")
+GEMINI_MODEL = os.getenv(
+    "GEMINI_MODEL",
+    "gemini-2.5-flash"
+)
 
 
 def get_financial_advice(income, expenses, savings):
 
-    if not OLLAMA_API_KEY:
-        return "Ollama Cloud API key is missing."
+    if not GEMINI_API_KEY:
+        return "Gemini API key is missing."
 
     prompt = f"""
     You are a helpful personal finance advisor.
@@ -36,22 +32,26 @@ def get_financial_advice(income, expenses, savings):
     Do not recommend specific investments.
     """
 
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{GEMINI_MODEL}:generateContent"
+    )
+
     try:
         response = requests.post(
-            f"{OLLAMA_URL}/api/chat",
+            url,
             headers={
-                "Authorization": f"Bearer {OLLAMA_API_KEY}",
+                "x-goog-api-key": GEMINI_API_KEY,
                 "Content-Type": "application/json"
             },
             json={
-                "model": OLLAMA_MODEL,
-                "messages": [
+                "contents": [
                     {
-                        "role": "user",
-                        "content": prompt
+                        "parts": [
+                            {"text": prompt}
+                        ]
                     }
-                ],
-                "stream": False
+                ]
             },
             timeout=120
         )
@@ -60,12 +60,10 @@ def get_financial_advice(income, expenses, savings):
 
         result = response.json()
 
-        return result.get(
-            "message", {}
-        ).get(
-            "content",
-            "No advice generated."
-        )
+        return result["candidates"][0]["content"]["parts"][0]["text"]
 
     except requests.exceptions.RequestException as error:
-        return f"Ollama Cloud connection error: {error}"
+        return f"Gemini API connection error: {error}"
+
+    except (KeyError, IndexError, TypeError):
+        return "Unable to read Gemini AI response."

@@ -2,7 +2,7 @@ from flask import Flask, render_template, request
 
 from config import Config
 from services.finance_service import calculate_finances
-from services.ollama_service import get_financial_advice
+from services.gemini_service import get_financial_advice
 
 app = Flask(__name__)
 app.config.from_object(Config)
